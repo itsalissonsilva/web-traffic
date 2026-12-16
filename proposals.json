@@ -1,0 +1,45 @@
+[
+  {
+    "name": "Blend in Ridge",
+    "signal": "ridge",
+    "weight": 0.25,
+    "reason": "Ridge beat the annual trees in some validation periods. Give its smoother predictions one quarter of the weight."
+  },
+  {
+    "name": "Rescale last year",
+    "signal": "annual",
+    "days": 28,
+    "weight": 0.25,
+    "reason": "The final December window had the largest error. Blend in last year's corresponding weekdays adjusted for the change in each page's traffic."
+  },
+  {
+    "name": "Cap annual spikes",
+    "signal": "annual",
+    "days": 28,
+    "weight": 0.25,
+    "clip": 1.5,
+    "reason": "Rescaling last year improved December but lost on ten windows. Limit isolated spikes relative to the four-week weekday median."
+  },
+  {
+    "name": "Require a weekly shift",
+    "signal": "weekly_shift",
+    "days": 28,
+    "weight": 0.25,
+    "threshold": 0.2,
+    "clip": 1.5,
+    "reason": "Use the capped adjustment only when the corresponding week's median last year differed from its preceding four weeks by at least 20%."
+  },
+  {
+    "name": "Limit Ridge on disagreement",
+    "signal": "disagreement",
+    "threshold": 12,
+    "weight": 1,
+    "reason": "The blend helped when forecasts were close but lost on 365 validation page-days with a symmetric gap above 12%. Use annual trees alone on that subset."
+  },
+  {
+    "name": "Use recent features on day one",
+    "signal": "first_day",
+    "weight": 1,
+    "reason": "The trees without annual lags had smaller first-day validation errors. Use them on that lead only."
+  }
+]
