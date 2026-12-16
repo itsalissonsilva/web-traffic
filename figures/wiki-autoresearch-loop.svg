@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 338" width="860" height="338" role="img" aria-labelledby="title description">
+  <title id="title">Autoresearch loop for Wikipedia traffic forecasts</title>
+  <desc id="description">The coding agent reviews errors and changes how the forecasts are combined. A script scores all 8,064 predictions across twelve validation periods. A blue dot marks a change that reduced sMAPE and an orange cross marks a discarded change. Each new trial starts from the best rule so far.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5 0 10 2 5Z" fill="#1a2028"/>
+    </marker>
+    <style>
+      text { font: 25px "Times New Roman", Times, serif; text-anchor: middle; fill: #171b21 }
+      .branch { font-size: 22px; font-style: italic }
+      .line, .icon { fill: none; stroke: #1a2028; stroke-linecap: round; stroke-linejoin: round }
+      .line { stroke-width: 2 }
+      .flow { marker-end: url(#arrow) }
+      .icon { stroke-width: 2.8 }
+      .blue { stroke: #1f77b4 }
+    </style>
+  </defs>
+  <rect width="860" height="338" fill="#fff"/>
+
+  <g class="icon" transform="translate(138 52)">
+    <path d="M-40-30V28H27"/>
+    <path class="blue" d="M-33 9L-23-5-12 4 0-20 12-7 29-25"/>
+    <path d="M-33 17L-23 8-12 13 0-2 12 1 29-8" stroke-width="2.2" stroke-dasharray="4 5"/>
+    <circle cx="15" cy="9" r="16" fill="#fff"/>
+    <path class="blue" d="M4 10L11 3 18 13 25 6"/>
+    <path d="M27 21L40 34" stroke-width="5"/>
+  </g>
+  <g class="icon" transform="translate(386 56)" style="stroke-width:2.5">
+    <path d="M0-17V-26"/>
+    <circle cy="-28" r="4" fill="#1f77b4" stroke="none"/>
+    <rect x="-26" y="-6" width="52" height="14" rx="4" fill="#e5f2fc"/>
+    <rect x="-20" y="-16" width="40" height="34" rx="9" fill="#fff"/>
+    <path class="blue" d="M-8-5V0M8-5V0" stroke-width="4.5"/>
+    <path d="M-5 8Q0 12 5 8"/>
+  </g>
+  <g class="icon" transform="translate(456 52)">
+    <rect x="-37" y="-29" width="66" height="57" rx="4"/>
+    <path d="M-37-15H29"/>
+    <path d="M-29-22h.2m7 0h.2m7 0h.2" stroke-width="4"/>
+    <path class="blue" d="M-18-3L-26 5-18 13M-5-5L-11 15M2-3L10 5 2 13"/>
+    <path d="M5 34L8 22 34-4Q37-7 40-4L43-1Q46 2 43 5L17 31Z" fill="#fff" stroke="#fff" stroke-width="9"/>
+    <path d="M5 34L8 22 34-4Q37-7 40-4L43-1Q46 2 43 5L17 31Z" fill="#e5f2fc"/>
+    <path d="M8 22L17 31M29 1L38 10"/>
+  </g>
+  <g class="icon" transform="translate(722 52)">
+    <rect x="-33" y="-26" width="66" height="57" rx="5"/>
+    <path d="M-33-10H33M-18-32V-20M18-32V-20"/>
+    <path class="blue" stroke-width="6" stroke-linecap="square" d="M-21 0h1M-7 0h1M7 0h1M21 0h1M-21 10h1M-7 10h1M7 10h1M21 10h1M-21 20h1M-7 20h1M7 20h1M21 20h1"/>
+  </g>
+  <path class="line flow" d="M201 52H344"/>
+  <path class="line flow" d="M516 52H662"/>
+  <text x="138" y="119">Review forecast errors</text>
+  <text x="430" y="119">Revise the rule</text>
+  <text x="722" y="119">Score 12 periods</text>
+
+  <path class="line flow" d="M722 134V162"/>
+  <path class="line" d="M722 165L841 222 722 279 603 222Z"/>
+  <text x="722" y="229" style="font-size:22px">Lower sMAPE?</text>
+
+  <path class="line flow" d="M603 222H505"/>
+  <path class="line flow" d="M722 279V291Q722 307 706 307H505"/>
+  <text class="branch" x="556" y="211">Yes</text>
+  <text class="branch" x="556" y="296">No</text>
+  <circle cx="273" cy="222" r="9" fill="#1f77b4"/>
+  <path d="M265 299L281 315M265 315L281 299" stroke="#d55e00" stroke-width="4.5"/>
+  <text x="390" y="230">Keep the change</text>
+  <text x="390" y="315">Discard the change</text>
+
+  <path class="line" d="M242 307H154Q138 307 138 291V222H242"/>
+  <path class="line flow" d="M138 222V135"/>
+  <circle cx="138" cy="222" r="3.5" fill="#1a2028"/>
+  <text class="branch" x="80" y="184">Next trial</text>
+</svg>
