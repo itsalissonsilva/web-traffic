@@ -8,17 +8,13 @@ import numpy as np
 
 from fetch import HERE, PAGES, RESULTS
 from models import HORIZON, BLOCK, metrics
-from run import data
+from run import data, prediction_rows
 
 
 def read_forecasts(stage):
-    with (RESULTS / f"{stage}-predictions.csv").open(encoding="utf-8", newline="") as source:
-        reader = csv.DictReader(source)
-        rows = list(reader)
-    if [row["article"] for row in rows] != list(PAGES) * BLOCK:
-        raise ValueError("Unexpected forecast panel")
-    return {name: np.array([float(row[name]) for row in rows]).reshape(BLOCK, -1)
-            for name in reader.fieldnames[2:]}
+    rows = prediction_rows(RESULTS / f"{stage}-predictions.csv", stage)
+    return {name: np.array([row[name] for row in rows], dtype=float).reshape(BLOCK, len(PAGES))
+            for name in rows[0] if name not in ("date", "article")}
 
 
 def annual_profile(history, lookback, clip=None):

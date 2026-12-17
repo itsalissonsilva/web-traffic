@@ -2,14 +2,17 @@
 import csv
 from datetime import date, timedelta
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
 from autoresearch import read_forecasts
 from fetch import PAGES, RESULTS
 from models import BLOCK, HORIZON, baselines, design, errors, metrics
-from run import data
+from run import data, prediction_rows
 
 
 class ForecastTests(unittest.TestCase):
@@ -38,14 +41,63 @@ class ForecastTests(unittest.TestCase):
         np.testing.assert_array_equal(after[2] - before[2], 1_000_000)
 
 
+class MalformedForecasts(unittest.TestCase):
+    def setUp(self):
+        with (RESULTS / "test-predictions.csv").open(encoding="utf-8", newline="") as src:
+            reader = csv.reader(src)
+            self.header = next(reader)
+            self.rows = list(reader)
+
+    def assert_rejected(self, message, stage="test"):
+        with TemporaryDirectory() as folder, patch("autoresearch.RESULTS", Path(folder)):
+            path = Path(folder) / f"{stage}-predictions.csv"
+            with path.open("w", encoding="utf-8", newline="") as out:
+                writer = csv.writer(out)
+                writer.writerow(self.header)
+                writer.writerows(self.rows)
+            with self.assertRaisesRegex(ValueError, message):
+                read_forecasts(stage)
+
+    def test_wrong_date_with_correct_counts_and_article_order(self):
+        self.rows[-1][0] = self.rows[0][0]
+        self.assert_rejected("expected 2026-06-17 for Dog")
+
+    def test_swapped_days_preserve_article_order(self):
+        n = len(PAGES)
+        self.rows[:n], self.rows[n:2 * n] = self.rows[n:2 * n], self.rows[:n]
+        self.assert_rejected("expected 2026-01-01 for Machine_learning")
+
+    def test_validation_rejects_test_period(self):
+        self.assert_rejected("expected 2025-07-17 for Machine_learning", stage="validation")
+
+    def test_duplicate_article_on_one_day(self):
+        self.rows[1][1] = self.rows[0][1]
+        self.assert_rejected("expected 2026-01-01 for Artificial_intelligence")
+
+    def test_missing_and_extra_rows(self):
+        last = self.rows.pop()
+        self.assert_rejected("found 8063")
+        self.rows.extend([last, last])
+        self.assert_rejected("found 8065")
+
+    def test_missing_and_extra_columns(self):
+        last = self.rows[0].pop()
+        self.assert_rejected("wrong number of columns")
+        self.rows[0].extend([last, last])
+        self.assert_rejected("wrong number of columns")
+
+    def test_duplicate_model_heading(self):
+        self.header[-1] = self.header[-2]
+        self.assert_rejected("invalid prediction header")
+
+
 class RecordedForecasts(unittest.TestCase):
     def test_foundation_models(self):
         report = json.loads((RESULTS / "foundation.json").read_text(encoding="utf-8"))
         for stage, period in [("validation", "history"), ("test", "test")]:
             dates, counts = data(period)
             actual = counts[-BLOCK:]
-            with (RESULTS / f"foundation-{stage}-predictions.csv").open(encoding="utf-8") as src:
-                rows = list(csv.DictReader(src))
+            rows = prediction_rows(RESULTS / f"foundation-{stage}-predictions.csv", stage)
             self.assertEqual([(r["date"], r["article"]) for r in rows],
                              [(d.isoformat(), page) for d in dates[-BLOCK:] for page in PAGES])
             np.testing.assert_array_equal([int(r["actual"]) for r in rows], actual.ravel())
@@ -67,9 +119,8 @@ class RecordedForecasts(unittest.TestCase):
         _, counts = data("test")
         panel = read_forecasts("test")
         np.testing.assert_array_equal(panel["actual"], counts)
-        with (RESULTS / "final.csv").open(encoding="utf-8") as src:
-            rows = list(csv.DictReader(src))
-        self.assertEqual(len(rows), BLOCK * len(PAGES))
+        rows = prediction_rows(RESULTS / "final.csv", "test")
+        np.testing.assert_array_equal([int(r["actual"]) for r in rows], counts.ravel())
         forecast = np.array([float(r["prediction"]) for r in rows]).reshape(counts.shape)
         saved = json.loads((RESULTS / "confirmation.json").read_text(encoding="utf-8"))
         for key, actual in metrics(counts, forecast).items():

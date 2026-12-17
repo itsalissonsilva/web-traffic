@@ -37,6 +37,34 @@ def save_forecasts(stage, dates, actual, predictions):
                 writer.writerow([d, page, int(actual[i, j]), *(round(p[i, j], 4) for p in predictions.values())])
 
 
+def prediction_rows(path, stage):
+    """Check the date and article of every row before reshaping or plotting it."""
+    if stage not in ("validation", "test"):
+        raise ValueError(f"Unknown forecast split {stage!r}")
+    period = "history" if stage == "validation" else "test"
+    start = PERIODS[period][1] - timedelta(days=BLOCK - 1)
+    with path.open(encoding="utf-8", newline="") as source:
+        reader = csv.DictReader(source)
+        fields = reader.fieldnames or []
+        if (fields[:3] != ["date", "article", "actual"] or len(fields) < 4
+                or not all(fields) or len(set(fields)) != len(fields)):
+            raise ValueError(f"{path.name}: invalid prediction header")
+        rows = list(reader)
+
+    expected = BLOCK * len(PAGES)
+    if len(rows) != expected:
+        raise ValueError(f"{path.name}: expected {expected} forecasts, found {len(rows)}")
+    for i, row in enumerate(rows):
+        day, page = divmod(i, len(PAGES))
+        date_key = (start + timedelta(days=day)).isoformat()
+        if (row["date"], row["article"]) != (date_key, PAGES[page]):
+            raise ValueError(f"{path.name} row {i + 2}: expected {date_key} for {PAGES[page]}, "
+                             f"found {row['date']} for {row['article']}")
+        if None in row or None in row.values():
+            raise ValueError(f"{path.name} row {i + 2}: wrong number of columns")
+    return rows
+
+
 def diagnose(actual, models, matrix, levels):
     """Track the fitted trees' validation errors at each boosting iteration."""
     curves = {}

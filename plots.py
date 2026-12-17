@@ -12,16 +12,12 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 
 from fetch import DATA, HERE, RESULTS
+from run import prediction_rows
 
 ASSETS = HERE / "figures"
 BLUE, ORANGE, GREEN = "#1f77b4", "#d55e00", "#168368"
 plt.rcParams.update({"font.size": 11, "axes.titlepad": 11, "axes.axisbelow": True,
                      "legend.fontsize": 10, "lines.linewidth": 2.1})
-
-
-def rows(name, folder=RESULTS):
-    with (folder / name).open(encoding="utf-8", newline="") as stream:
-        return list(csv.DictReader(stream))
 
 
 def figure(title, ylabel="Daily pageviews", height=3.8):
@@ -48,7 +44,7 @@ def daily_axis(ax, dates, step):
 def portfolio_card():
     articles = {"Photosynthesis", "Mitosis", "Cellular_respiration", "DNA"}
     totals = {}
-    for row in rows("final.csv"):
+    for row in prediction_rows(RESULTS / "final.csv", "test"):
         if row["article"] in articles and "2026-01-29" <= row["date"] <= "2026-03-25":
             day = date.fromisoformat(row["date"])
             totals.setdefault(day, np.zeros(2))
@@ -72,7 +68,8 @@ def portfolio_card():
 
 
 def exploration():
-    train = [row for row in rows("history.csv", DATA) if row["date"] < "2025-07-17"]
+    with (DATA / "history.csv").open(encoding="utf-8", newline="") as stream:
+        train = [row for row in csv.DictReader(stream) if row["date"] < "2025-07-17"]
     dates = [date.fromisoformat(r["date"]) for r in train]
     days = np.array([d.weekday() for d in dates])
     fig, ax = figure("Typical week by Wikipedia article", "Share of daily median (%)")
@@ -115,7 +112,7 @@ def forecast_plot(data, article, start, end, lines, name, title, step=2):
 
 
 def model_comparisons():
-    validation = rows("validation-predictions.csv")
+    validation = prediction_rows(RESULTS / "validation-predictions.csv", "validation")
     actual = ("actual", "Observed", BLUE, "-")
     median = ("Weekday median", "Four-week median", GREEN, "-.")
     forecast_plot(validation, "Machine_learning", "2025-10-09", "2025-10-22",
@@ -132,7 +129,7 @@ def model_comparisons():
     forecast_plot(validation, "Photosynthesis", "2025-12-18", "2025-12-31",
                   [actual, median, ("Trees + annual lags", "Trees with annual lags", ORANGE, "--")],
                   "december", "Photosynthesis, December 18–31, 2025")
-    final = rows("final.csv")
+    final = prediction_rows(RESULTS / "final.csv", "test")
     lines = [actual, ("prediction", "Forecast", ORANGE, "--")]
     forecast_plot(final, "Photosynthesis", "2026-01-01", "2026-01-28", lines,
                   "january", "Photosynthesis, first two forecasts of 2026", step=4)
@@ -141,7 +138,8 @@ def model_comparisons():
 
 
 def foundation_models():
-    sample = [r for r in rows("foundation-validation-predictions.csv")
+    validation = prediction_rows(RESULTS / "foundation-validation-predictions.csv", "validation")
+    sample = [r for r in validation
               if r["article"] == "Photosynthesis" and r["date"] >= "2025-12-18"]
     dates = [date.fromisoformat(row["date"]) for row in sample]
     observed = [int(row["actual"]) for row in sample]
