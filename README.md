@@ -26,6 +26,23 @@ I used symmetric mean absolute percentage error (sMAPE) to give a percentage err
 
 ![Test sMAPE by fortnight across the twelve forecast windows](figures/wiki-test.png)
 
+### How far ahead can I forecast?
+
+When I used Wednesday's traffic as my estimate for the following days, the sMAPE went from 7.29% on Thursday to 22.30% on Saturday. Since all twelve forecasts began on a Thursday, I couldn't tell from this comparison how much of the increase I could attribute to forecasting two days further ahead and how much to the change in traffic over the weekend.
+
+I therefore compared the two Thursdays in each forecast. With TimesFM the error rose from 6.77% on the first Thursday to 10.42% on the second, whereas for the two Saturdays the corresponding figures were 10.65% and 11.10%. The extra week made a much smaller difference on Saturdays in this sample.
+
+| Forecast | Day 1 (Thu) | Day 8 (Thu) | Days 1 to 7 | Days 8 to 14 |
+| --- | ---: | ---: | ---: | ---: |
+| Last day | 7.29% | 13.27% | 14.07% | 16.42% |
+| Four-week weekday median | 12.53% | 13.70% | 12.76% | 13.20% |
+| Gradient boosting with annual lags | 7.45% | 11.30% | 10.39% | 11.69% |
+| Chronos-2 | 6.80% | 10.68% | 9.64% | 11.12% |
+| TimesFM 2.5 | 6.77% | 10.42% | 9.60% | 10.88% |
+| AI-assisted autoresearch | 7.34% | 11.21% | 10.38% | 11.68% |
+
+For each day ahead I averaged the percentage errors over 576 predictions, one for each of the 48 articles at each of the twelve forecast dates. I used the [saved forecasts](results/) to calculate [sMAPE, MAE and RMSE for all fourteen days](results/horizons.csv). Run `python horizons.py` to see the results for all nine models or `python horizons.py --save` to regenerate the CSV.
+
 ## Check the results locally
 
 I used Python 3.14.3 on Windows. From the repository root, activate a virtual environment and run the following commands. The saved [predictions and reports](results/) are sufficient for these checks. They require no API keys or model downloads.
