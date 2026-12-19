@@ -43,6 +43,27 @@ I therefore compared the two Thursdays in each forecast. With TimesFM the error 
 
 For each day ahead I averaged the percentage errors over 576 predictions, one for each of the 48 articles at each of the twelve forecast dates. I used the [saved forecasts](results/) to calculate [sMAPE, MAE and RMSE for all fourteen days](results/horizons.csv). Run `python horizons.py` to see the results for all nine models or `python horizons.py --save` to regenerate the CSV.
 
+### The five largest errors for TimesFM
+
+The largest error I got with TimesFM was for the article on Argentina on June 17, 2026, the last day of a two-week forecast. I had predicted 6,184 views, compared with 45,813 recorded that day. The median of the four Wednesdays available when I made the forecast was 5,911 views, so even though TimesFM came closer, the two estimates were only 273 views apart.
+
+I sorted the 8,064 test predictions by absolute error in pageviews and compared each one with the weekday median for the same article and date. [misses.py](misses.py) reads the saved predictions locally. The first command prints the five largest errors for TimesFM and the second repeats the comparison for the forecast I obtained with autoresearch.
+
+```sh
+python misses.py
+python misses.py --model Autoresearch --top 10
+```
+
+| Article | Date | Observed | TimesFM 2.5 | Weekday median |
+| --- | --- | ---: | ---: | ---: |
+| Argentina | June 17 | 45,813 | 6,184 | 5,911 |
+| Artificial intelligence | March 24 | 47,069 | 11,815 | 12,960 |
+| Moon | March 3 | 35,690 | 6,397 | 6,104 |
+| Moon | April 6 | 33,336 | 5,409 | 5,398 |
+| Moon | April 7 | 28,587 | 5,482 | 5,512 |
+
+I rounded the estimates in the table to the nearest view. Three of the five errors were for the article on the Moon, two of them on consecutive days within the same forecast. Since I chose these dates by looking for the largest errors made by TimesFM, I would use the full test set to compare the two methods. Over those five observations the MAE was 31,041.71 for TimesFM and 30,922.00 for the weekday median, whereas over all the test dates it was 473.85 and 582.79, respectively.
+
 ## Check the results locally
 
 I used Python 3.14.3 on Windows. From the repository root, activate a virtual environment and run the following commands. The saved [predictions and reports](results/) are sufficient for these checks. They require no API keys or model downloads.
